@@ -37,6 +37,7 @@ import { StorageService } from './services/storage';
 import type { Env } from './types';
 import { getConfiguredWebAuthnAllowedOrigins } from './utils/origins';
 import { buildConfigResponse } from './config-response';
+import { buildVaultStatusResponse } from './utils/vault-status';
 
 type PublicRateLimiter = (category?: string, maxRequests?: number) => Promise<Response | null>;
 type JwtUnsafeReason = 'missing' | 'too_short' | null;
@@ -257,7 +258,6 @@ async function handleWebsiteIcon(env: Env, host: string, fallbackMode: 'default'
 
       return iconResponse(bytes, resp.headers.get('Content-Type'));
     } catch {
-      continue;
     }
   }
 
@@ -486,6 +486,12 @@ export async function handlePublicRoute(
     const blocked = await enforcePublicRateLimit('public-read', LIMITS.rateLimit.publicReadRequestsPerMinute);
     if (blocked) return blocked;
     return jsonResponse(LIMITS.compatibility.bitwardenServerVersion);
+  }
+
+  if (path === '/api/vault/status' && method === 'GET') {
+    const blocked = await enforcePublicRateLimit('public-read', LIMITS.rateLimit.publicReadRequestsPerMinute);
+    if (blocked) return blocked;
+    return jsonResponse(buildVaultStatusResponse(), 200, { 'Cache-Control': 'no-store' });
   }
 
   if (path === '/api/accounts/register' && method === 'POST') {

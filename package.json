@@ -29,7 +29,14 @@
     "test:webauthn-connectors": "node --test scripts/webauthn-mobile-connector.test.mjs scripts/webauthn-connector.test.mjs && tsx --test scripts/webauthn-connector-headers.test.ts",
     "deploy": "wrangler deploy",
     "deploy:kv": "node scripts/ensure-kv.cjs && wrangler deploy -c wrangler.kv.toml",
-    "deploy:demo": "npm run build:demo && wrangler pages deploy dist --project-name nw-demo"
+    "deploy:demo": "npm run build:demo && wrangler pages deploy dist --project-name nw-demo",
+    "flaregate": "npx -y --package=github:kanchingyg/flaregate#9b204ae9cd57 flaregate",
+    "check": "bun run --silent flaregate -- check",
+    "ship": "bun run --silent flaregate -- ship",
+    "verify": "bun run --silent flaregate -- verify",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "test:worker": "vitest run .worker."
   },
   "keywords": [
     "bitwarden",
@@ -68,6 +75,8 @@
     }
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@cloudflare/vitest-plugin": "^1.11.3",
     "@cloudflare/workers-types": "^5.20261001.1",
     "@preact/preset-vite": "^2.10.6",
     "@tailwindcss/vite": "^4.3.3",
@@ -77,6 +86,7 @@
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vite": "^8.3.3",
+    "vitest": "^5.1.2",
     "wrangler": "^4.146.0"
   },
   "dependencies": {
